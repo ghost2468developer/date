@@ -13,6 +13,9 @@ export function App() {
   const [crushName, setCrushName] = useState('My Favorite Person');
   const [senderName, setSenderName] = useState('');
   const [questionText, setQuestionText] = useState('Will you go on a date with me?');
+  const [whatsappNumber, setWhatsappNumber] = useState(() => {
+    return localStorage.getItem('crush_wa_phone') || '0848248737';
+  });
   const [showPersonalize, setShowPersonalize] = useState(false);
 
   // Core application states
@@ -28,10 +31,15 @@ export function App() {
       const toParam = params.get('to');
       const fromParam = params.get('from');
       const qParam = params.get('q');
+      const phoneParam = params.get('phone') || params.get('wa');
 
       if (toParam) setCrushName(toParam);
       if (fromParam) setSenderName(fromParam);
       if (qParam) setQuestionText(qParam);
+      if (phoneParam) {
+        setWhatsappNumber(phoneParam);
+        localStorage.setItem('crush_wa_phone', phoneParam);
+      }
     } catch {
       // Ignore URL parsing errors
     }
@@ -207,7 +215,9 @@ export function App() {
           <YesCelebrationView
             crushName={crushName}
             senderName={senderName}
+            whatsappNumber={whatsappNumber}
             onReset={handleReset}
+            onOpenPersonalize={() => setShowPersonalize(true)}
           />
         )}
       </div>
@@ -229,10 +239,13 @@ export function App() {
         crushName={crushName}
         senderName={senderName}
         questionText={questionText}
+        whatsappNumber={whatsappNumber}
         onUpdate={(data) => {
           setCrushName(data.crushName || 'My Favorite Person');
           setSenderName(data.senderName);
           setQuestionText(data.questionText);
+          setWhatsappNumber(data.whatsappNumber);
+          localStorage.setItem('crush_wa_phone', data.whatsappNumber);
         }}
       />
 

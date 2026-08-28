@@ -14,11 +14,14 @@ import {
   Coffee,
 } from 'lucide-react';
 import { playCelebrationFanfare, playPopSound } from '../utils/audio';
+import { formatWhatsAppInternational, formatPhoneDisplay } from '../utils/phone';
 
 interface YesCelebrationViewProps {
   crushName: string;
   senderName: string;
+  whatsappNumber?: string;
   onReset: () => void;
+  onOpenPersonalize?: () => void;
 }
 
 export interface DateOption {
@@ -100,6 +103,8 @@ type DanceMode = 'wiggle' | 'bounce' | 'disco' | 'salsa';
 export const YesCelebrationView: React.FC<YesCelebrationViewProps> = ({
   crushName,
   senderName,
+  whatsappNumber = '',
+  onOpenPersonalize,
 }) => {
   const [danceMode, setDanceMode] = useState<DanceMode>('wiggle');
   const [selectedDate, setSelectedDate] = useState<DateOption>(MAIN_DATE_OPTIONS[0]);
@@ -182,10 +187,17 @@ export const YesCelebrationView: React.FC<YesCelebrationViewProps> = ({
     setTimeout(() => setCopied(false), 2500);
   };
 
+  const cleanPhone = formatWhatsAppInternational(whatsappNumber);
+  const displayPhone = formatPhoneDisplay(whatsappNumber);
+
   const handleSendWhatsApp = () => {
     playPopSound();
     const text = encodeURIComponent(getShareText());
-    window.open(`https://wa.me/?text=${text}`, '_blank');
+    if (cleanPhone) {
+      window.open(`https://wa.me/${cleanPhone}?text=${text}`, '_blank');
+    } else {
+      window.open(`https://wa.me/?text=${text}`, '_blank');
+    }
   };
 
   return (
@@ -559,9 +571,31 @@ export const YesCelebrationView: React.FC<YesCelebrationViewProps> = ({
                 className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" />
-                <span>Text Me The Plan!</span>
+                <span>Text Me The Plan! (WhatsApp)</span>
               </button>
             </div>
+          </div>
+
+          {/* WhatsApp Destination Info */}
+          <div className="mt-3 pt-2.5 border-t border-pink-100 flex flex-wrap items-center justify-between text-[11px] text-gray-500">
+            {cleanPhone ? (
+              <span className="flex items-center gap-1.5 text-emerald-700 font-medium">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>Direct WhatsApp active: <strong>{displayPhone}</strong></span>
+              </span>
+            ) : (
+              <span className="text-gray-500">
+                💬 Opens WhatsApp to send the date plan to {senderName || 'you'}
+              </span>
+            )}
+            {onOpenPersonalize && (
+              <button
+                onClick={onOpenPersonalize}
+                className="text-pink-600 hover:text-pink-700 font-semibold underline underline-offset-2 ml-auto cursor-pointer"
+              >
+                Change Number
+              </button>
+            )}
           </div>
         </div>
       </div>
